@@ -37,6 +37,11 @@ async function run() {
       const products = await productsCollection.find().toArray();
       res.send(products);
     });
+    app.get('/featureProudts',async(req,res)=>{
+      const products= await productsCollection.find().limit(4)
+      const result = await products.toArray()
+      res.send(result)
+    })
 
     app.listen(port, () => {
       console.log(`Server running on port ${port}`);
