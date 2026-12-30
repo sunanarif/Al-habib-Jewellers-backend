@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
 dotenv.config();
 
@@ -27,6 +27,7 @@ async function run() {
 
     const db = client.db('Al-Habib-Jewellers');
     const productsCollection = db.collection('products');
+    const userCollection = db.collection('user')
 
     app.get('/', (req, res) => {
       res.send('Hello World!');
@@ -40,6 +41,29 @@ async function run() {
     app.get('/featureProudts',async(req,res)=>{
       const products= await productsCollection.find().limit(4)
       const result = await products.toArray()
+      res.send(result)
+    })
+
+    // all user 
+
+    app.get('/all/user',async(req,res)=>{
+      const users = await userCollection.find().toArray()
+      res.send(users)
+    })
+
+    // Post Product 
+
+    app.post('/post/product',async(req,res)=>{
+      const product = req.body
+      const result = await productsCollection.insertOne(product)
+      res.send(result)
+    })
+
+    // Delete Product
+
+    app.delete('/delete/product/:id',async(req,res)=>{
+      const {id}=req.params
+      const result = await productsCollection.deleteOne({_id: new ObjectId(id)})
       res.send(result)
     })
 
