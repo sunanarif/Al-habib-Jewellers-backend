@@ -38,22 +38,17 @@ async function run() {
       const products = await productsCollection.find().toArray();
       res.send(products);
     });
-    app.get('/featureProudts',async(req,res)=>{
-      const products= await productsCollection.find().limit(4)
-      const result = await products.toArray()
-      res.send(result)
-    })
-
+    
     // all user 
 
-    app.get('/all/user',async(req,res)=>{
+    app.get('/all/user', async (req, res) => {
       const users = await userCollection.find().toArray()
       res.send(users)
     })
 
     // Post Product 
 
-    app.post('/post/product',async(req,res)=>{
+    app.post('/post/product', async (req, res) => {
       const product = req.body
       const result = await productsCollection.insertOne(product)
       res.send(result)
@@ -61,9 +56,40 @@ async function run() {
 
     // Delete Product
 
-    app.delete('/delete/product/:id',async(req,res)=>{
+    app.delete('/delete/product/:id', async (req, res) => {
+      const { id } = req.params
+      const result = await productsCollection.deleteOne({ _id: new ObjectId(id) })
+      res.send(result)
+    })
+
+    app.patch('/patch/product/:id', async (req, res) => {
+      const { id } = req.params
+      const productData = req.body
+      const result = await productsCollection.updateOne(
+        {
+
+          _id: new ObjectId(id),
+
+        },
+        {
+          $set:productData,
+        }
+      )
+      res.send(result)
+    })
+
+    app.patch('/patch/feature/:id',async(req,res)=>{
       const {id}=req.params
-      const result = await productsCollection.deleteOne({_id: new ObjectId(id)})
+      const updateFeature = req.body
+      console.log(id,updateFeature);
+      const result = await productsCollection.updateOne(
+        {
+          _id:new ObjectId(id)
+        },
+        {
+          $set:updateFeature
+        }
+      )
       res.send(result)
     })
 
@@ -79,6 +105,6 @@ async function run() {
 run();
 
 process.on('SIGINT', async () => {
-//   await client.close();
+  //   await client.close();
   process.exit(0);
 });
