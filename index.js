@@ -35,7 +35,21 @@ async function run() {
 
     // Example route
     app.get('/products', async (req, res) => {
-      const products = await productsCollection.find().toArray();
+      const searchText = req.query.search || ''
+      const category = req.query.category
+      let query = {}
+      query.$or = [
+
+        {name:{$regex:searchText ,$options: 'i'}},
+        {category:{$regex:category}}
+        
+      ]
+      const products = await productsCollection.find(query).toArray();
+      res.send(products);
+    });
+    app.get('/products/:id', async (req, res) => {
+      const {id}=req.params
+      const products = await productsCollection.findOne({_id:new ObjectId(id)});
       res.send(products);
     });
     
